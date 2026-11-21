@@ -21,12 +21,23 @@
 #ifndef _EMAC_DRIVER_H_
 #define _EMAC_DRIVER_H_
 
+#include "esp_idf_version.h"
 #include "esp_system.h"
 #include "esp_eth.h"
 
 #include "EthDriver.h"
 
 #ifdef CONFIG_ETH_USE_ESP32_EMAC
+
+#if ESP_IDF_VERSION_MAJOR >= 6
+// ESP-IDF 6 takes the RMII clock GPIO as a number. Keep the legacy pin names.
+enum emac_rmii_clock_gpio_t {
+  EMAC_CLK_IN_GPIO = 0,
+  EMAC_APPL_CLK_OUT_GPIO = 0,
+  EMAC_CLK_OUT_GPIO = 16,
+  EMAC_CLK_OUT_180_GPIO = 17
+};
+#endif
 
 enum EthPhyType {
   ETH_PHY_LAN8720,

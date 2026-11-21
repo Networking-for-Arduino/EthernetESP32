@@ -20,7 +20,13 @@
 
 #include "DM9051Driver.h"
 
+#include "esp_idf_version.h"
+#if ESP_IDF_VERSION_MAJOR >= 6
+#include "esp_eth_mac_dm9051.h"
+#include "esp_eth_phy_dm9051.h"
+#else
 #include "esp_eth_mac.h"
+#endif
 #include <Arduino.h>
 
 esp_eth_mac_t* DM9051Driver::newMAC() {

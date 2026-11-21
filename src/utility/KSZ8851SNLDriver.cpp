@@ -20,7 +20,13 @@
 
 #include "KSZ8851SNLDriver.h"
 
+#include "esp_idf_version.h"
+#if ESP_IDF_VERSION_MAJOR >= 6
+#include "esp_eth_mac_ksz8851snl.h"
+#include "esp_eth_phy_ksz8851snl.h"
+#else
 #include "esp_eth_mac.h"
+#endif
 #include <Arduino.h>
 
 esp_eth_mac_t* KSZ8851SNLDriver::newMAC() {
@@ -44,7 +50,7 @@ esp_eth_phy_t* KSZ8851SNLDriver::newPHY() {
   phy_config.phy_addr = phyAddr;
   phy_config.reset_gpio_num = digitalPinToGPIONumber(pinRst);
 
-  return esp_eth_phy_new_w5500(&phy_config);
+  return esp_eth_phy_new_ksz8851snl(&phy_config);
 }
 
 bool KSZ8851SNLDriver::read(uint32_t cmd, uint32_t addr, void* data, uint32_t data_len) {

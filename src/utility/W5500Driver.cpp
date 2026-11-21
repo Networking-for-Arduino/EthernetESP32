@@ -20,7 +20,13 @@
 
 #include "W5500Driver.h"
 
+#include "esp_idf_version.h"
+#if ESP_IDF_VERSION_MAJOR >= 6
+#include "esp_eth_mac_w5500.h"
+#include "esp_eth_phy_w5500.h"
+#else
 #include "esp_eth_mac.h"
+#endif
 #include <Arduino.h>
 
 esp_eth_mac_t* W5500Driver::newMAC() {

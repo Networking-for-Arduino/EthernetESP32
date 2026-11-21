@@ -37,8 +37,13 @@ esp_eth_mac_t* EMACDriver::newMAC() {
   eth_esp32_emac_config_t mac_config = ETH_ESP32_EMAC_DEFAULT_CONFIG();
   mac_config.clock_config.rmii.clock_mode = clockMode;
   mac_config.clock_config.rmii.clock_gpio = clockPin;
+#if ESP_IDF_VERSION_MAJOR >= 6
+  mac_config.smi_gpio.mdc_num = digitalPinToGPIONumber(mdcPin);
+  mac_config.smi_gpio.mdio_num = digitalPinToGPIONumber(mdioPin);
+#else
   mac_config.smi_mdc_gpio_num = digitalPinToGPIONumber(mdcPin);
   mac_config.smi_mdio_gpio_num = digitalPinToGPIONumber(mdioPin);
+#endif
 
   eth_mac_config_t eth_mac_config = ETH_MAC_DEFAULT_CONFIG();
   eth_mac_config.sw_reset_timeout_ms = 1000;
@@ -51,6 +56,11 @@ esp_eth_phy_t* EMACDriver::newPHY() {
   phy_config.phy_addr = phyAddr;
   phy_config.reset_gpio_num = digitalPinToGPIONumber(powerPin);
 
+#if ESP_IDF_VERSION_MAJOR >= 6
+  if (type >= ETH_PHY_LAN8720 && type < ETH_PHY_MAX) {
+    return esp_eth_phy_new_generic(&phy_config);
+  }
+#else
   switch (type) {
   case ETH_PHY_LAN8720:
     return esp_eth_phy_new_lan87xx(&phy_config);
@@ -63,9 +73,11 @@ esp_eth_phy_t* EMACDriver::newPHY() {
   case ETH_PHY_KSZ80XX:
     return esp_eth_phy_new_ksz80xx(&phy_config);
   default:
-    log_e("Unsupported PHY %d", type);
-    return NULL;
+    break;
   }
+#endif
+  log_e("Unsupported PHY %d", type);
+  return NULL;
 }
 
 #endif
